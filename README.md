@@ -87,8 +87,42 @@ python manage.py runserver
 
 ## 📖 API Documentation
 Once the server is running, you can explore the fully interactive API documentation at:
-*   **Swagger UI:** `http://127.0.0.1:8000/api/schema/swagger-ui/`
-*   **Redoc:** `http://127.0.0.1:8000/api/schema/redoc/`
+*   **Swagger UI:** `http://127.0.0.1:8000/api/docs/`
+*   **Redoc:** `http://127.0.0.1:8000/api/redoc/`
+
+## 🔗 Core API Endpoints
+Here is a high-level overview of the main REST API endpoints and their functions. All endpoints (except auth) require a JWT token in the `Authorization: Bearer <token>` header.
+
+### Authentication (`/api/token/`)
+* `POST /api/token/` - Login to receive an access token and refresh token.
+* `POST /api/token/refresh/` - Refresh an expired access token.
+
+### Products & BOMs (`/api/v1/products/`)
+* `GET/POST /categories/` - Manage product categories.
+* `GET/POST /uom/` - Manage Units of Measure (e.g., kg, pieces).
+* `GET/POST /products/` - Manage raw materials and finished goods catalog.
+* `GET/POST /boms/` - Define Bills of Material (manufacturing recipes).
+
+### Inventory (`/api/v1/inventory/`)
+* `GET/POST /warehouses/` - Manage physical warehouse locations.
+* `GET /stock-items/` - View real-time stock levels (on-hand, reserved, available).
+* `GET /stock-movements/` - View the immutable audit log of all stock changes.
+* `POST /stock-adjustment/` - Perform a manual stock adjustment.
+
+### Procurement (`/api/v1/procurement/`)
+* `GET/POST /suppliers/` - Manage supplier profiles.
+* `GET/POST /purchase-requisitions/` - Create internal requests for raw materials.
+* `GET/POST /purchase-orders/` - Manage orders placed with suppliers.
+
+### Manufacturing (`/api/v1/manufacturing/`)
+* `GET/POST /production-orders/` - Schedule and track manufacturing batches.
+
+### Sales (`/api/v1/sales/`)
+* `GET/POST /customers/` - Manage customer profiles.
+* `GET/POST /sales-orders/` - Manage customer orders (automatically reserves stock).
+
+### Dashboard (`/api/v1/dashboard/`)
+* `GET /metrics/` - Aggregated KPIs (total inventory value, pending sales, etc.) for UI dashboards.
 
 ## 🏗️ Architecture Design Principles
 *   **Fat Services / Thin Views**: All complex transactional logic (e.g., converting a PR to a PO, shipping a Sales Order) is handled in dedicated `services.py` modules. This ensures data integrity via `transaction.atomic()` and keeps controllers lean.
